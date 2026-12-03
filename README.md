@@ -20,7 +20,7 @@ For educational use only.
 |---|---|---|
 | Zeyad Gomaa | zeyaadd | Team leader |   
 | Ahmed Reda |ahmedreda200006 | Data Preprocessing |
-
+| Ahmed Ebrahim|AhmedHeaba101 | Data Cleaning |
 ## How to run
 
 1. Download `diabetic_data.csv` from Kaggle: https://www.kaggle.com/datasets/razanihababdellatif/diabetes-hospital-readmission-dataset
