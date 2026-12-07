@@ -102,10 +102,6 @@ Inside notebook 2, **SVM beats Naive Bayes** by a wide margin. Gaussian Naive Ba
 |---|---|
 | `Insulin_classification_Lastversion_(notebook_1).ipynb` | **Final notebook 1**: cleaning, baseline, Logistic Regression, balanced Logistic Regression, Decision Tree, HistGradientBoosting, comparison table + chart, confusion matrix, Gradio GUI. |
 | `Insulin_classification_2_lastversion_(notebook_2).ipynb` | **Final notebook 2**: same cleaning pipeline, SVM, Naive Bayes, comparison table + chart, confusion matrix. |
-| `Insulin_classification.ipynb` | Earlier draft of notebook 1, kept for history. |
-| `Insulin_classification_2.ipynb` | Earlier draft of notebook 2, kept for history. |
-
-The two "Lastversion" notebooks are the submission. The earlier drafts are kept so the work in progress stays visible in the history; their numbers come from a different pipeline and are not comparable with the tables above.
 
 ## How to run
 
