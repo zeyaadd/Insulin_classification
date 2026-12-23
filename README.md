@@ -123,6 +123,7 @@ Only the notebook at the root is graded. The two notebooks inside `previous_vers
 | زياد محمد | SVM (RBF) | GUI bonus (Gradio screen) | |
 | أحمد أيمن | Naive Bayes | Evaluation metrics for all models | ahmmedaymaan5-bit |
 | أحمد ابراهيم | Data Cleaning| scalling and outlier and imbalance | AhmedHeaba101 |
+| أحمد رضا | Data cleaning & pre-processing| (missing values, duplicates,encoding) | ahmedreda200006 |
 
 ## Notes
 
