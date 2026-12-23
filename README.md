@@ -117,11 +117,11 @@ Only the notebook at the root is graded. The two notebooks inside `previous_vers
 
 | Name | Model | Responsibility | GitHub |
 |---|---|---|---|
-| زياد جمعه | Decision Tree | Team leader; dataset selection and documentation | |
+| زياد جمعه | Decision Tree | Team leader; dataset selection and documentation | zeyaadd |
 | أحمد ناصر | HistGradientBoosting (bonus) | GitHub repository, final comparison table and best-model justification | |
 | إبراهيم سامح | Logistic Regression | GridSearchCV tuning rule for all models | |
 | زياد محمد | SVM (RBF) | GUI bonus (Gradio screen) | |
-| أحمد أيمن | Naive Bayes | Evaluation metrics for all models | |
+| أحمد أيمن | Naive Bayes | Evaluation metrics for all models | ahmmedaymaan5-bit |
 
 Five members, five models, one owner per part.
 
