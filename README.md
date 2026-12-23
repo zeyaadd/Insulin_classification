@@ -120,7 +120,7 @@ Only the notebook at the root is graded. The two notebooks inside `previous_vers
 | زياد جمعه | Decision Tree | Team leader; dataset selection and documentation | zeyaadd |
 | أحمد ناصر | HistGradientBoosting (bonus) | GitHub repository, final comparison table and best-model justification | |
 | إبراهيم سامح | Logistic Regression | GridSearchCV tuning rule for all models | Ibrahem916 |
-| زياد محمد | SVM (RBF) | GUI bonus (Gradio screen) | |
+| زياد محمد | SVM (RBF) | GUI bonus (Gradio screen) |zeiadm2222-sketch |
 | أحمد أيمن | Naive Bayes | Evaluation metrics for all models | ahmmedaymaan5-bit |
 | أحمد ابراهيم | Data cleaning & pre-processing | scalling and outlier and imbalance | AhmedHeaba101 |
 | أحمد رضا | Data cleaning & pre-processing| (missing values, duplicates,encoding) | ahmedreda200006 |
