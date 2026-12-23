@@ -32,7 +32,7 @@ The notebook runs the whole project in one pass: one cleaning pipeline, the four
 2. **Duplicates.** 18 duplicate rows removed: 101,766 to 101,748 rows.
 3. **Constant columns.** `examide` and `citoglipton` hold one value in every row, so they are dropped.
 4. **Target leakage.** `change` and `diabetesMed` are dropped. They summarize all diabetes medications, insulin included, so they hand the model the answer.
-5. **IDS mapping.** `admission_type_id` and `admission_source_id` are translated from raw codes into readable labels with `IDS_mapping.csv` before encoding.
+5. **IDS mapping.** `admission_type_id`, `admission_source_id` and `discharge_disposition_id` are translated from raw codes into readable labels with `IDS_mapping.csv` before encoding, so the model sees what a code means instead of a number.
 6. **Encoding.** The target is mapped to 0-3 and the categorical columns are one-hot encoded (`drop_first=True`), which gives 92 features.
 7. **Split.** Stratified 80/20 with `random_state=42`: 81,398 training rows and 20,350 test rows, same class proportions in both.
 8. **Outliers.** Capped instead of deleted, using training-set bounds only: IQR bounds on the five numeric columns and the 99th percentile on `number_outpatient`, `number_emergency` and `number_inpatient`.
@@ -81,18 +81,20 @@ Gaussian Naive Bayes is the weak model (accuracy 0.134, macro F1 0.094). It assu
 
 ## Requirements map
 
-| Requirement from the project sheet | Where |
+The notebook numbers its own sections in the code comments, 1 to 9.
+
+| Requirement from the project sheet | Where in the notebook |
 |---|---|
-| Large, real, messy dataset | load cell |
-| Missing values, duplicates, outliers | cleaning cells 4 to 6 |
-| Uneven classes | `class_weight="balanced"` plus stratified split |
-| Encoding and scaling | encoding and scaling cells |
-| Every classification model studied | Logistic Regression, Decision Tree, SVM, Naive Bayes |
-| GridSearchCV tuning | one search per model |
-| Accuracy, Precision, Recall, F1, ROC-AUC | comparison table |
-| Best model with a reason | comparison cell and the section above |
-| Bonus +3: newer model version | HistGradientBoosting |
-| Bonus +2: simple GUI | Gradio cell |
+| Large, real, messy dataset | section 2, loading `diabetic_data.csv` and `IDS_mapping.csv` |
+| Missing values, duplicates, outliers | sections 4, 5 and 6 |
+| Uneven classes | section 3 (class distribution) and `class_weight="balanced"` in section 7 |
+| Encoding and scaling | sections 5 and 6 |
+| Every classification model studied | section 7, one block per model |
+| GridSearchCV tuning | section 7, `cv=3` and `scoring="f1_macro"` |
+| Accuracy, Precision, Recall, F1, ROC-AUC | section 8, comparison table |
+| Best model with a reason | section 8 picks the winner by macro F1; the reason is in "Best model and why" above |
+| Bonus +3: newer model version | section 7, HistGradientBoosting |
+| Bonus +2: simple GUI | section 9, the Gradio screen |
 
 ## Files
 
@@ -108,7 +110,8 @@ Only the notebook at the root is graded. The two notebooks inside `previous_vers
 1. Open `Insulin_Classification_lastversion.ipynb` in Google Colab with the badge at the top, or upload it to <https://colab.research.google.com>.
 2. Choose **Runtime, then Run all**. The second code cell downloads `diabetic_data.csv` and `IDS_mapping.csv` from UCI, so there is nothing to upload.
 3. A full run takes a few minutes; the SVM grid search is the slow part.
-4. The last cell installs Gradio and prints a temporary `*.gradio.live` link for the demo.
+4. The copy in this repository is already executed, and its outputs are saved in the file, so the tables and charts can be read on GitHub without running anything.
+5. The last cell installs Gradio and prints a temporary `*.gradio.live` link for the demo.
 
 ## Team
 
