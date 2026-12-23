@@ -92,7 +92,7 @@ The notebook numbers its own sections in the code comments, 1 to 9.
 | Every classification model studied | section 7, one block per model |
 | GridSearchCV tuning | section 7, `cv=3` and `scoring="f1_macro"` |
 | Accuracy, Precision, Recall, F1, ROC-AUC | section 8, comparison table |
-| Best model with a reason | section 8 picks the winner by macro F1; the reason is in "Best model and why" above |
+| Best model with a reason | section 8 picks the winner by macro F1, and the markdown cell under it gives the reason |
 | Bonus +3: newer model version | section 7, HistGradientBoosting |
 | Bonus +2: simple GUI | section 9, the Gradio screen |
 
@@ -117,8 +117,8 @@ Only the notebook at the root is graded. The two notebooks inside `previous_vers
 
 | Name | Model | Responsibility | GitHub |
 |---|---|---|---|
+| زياد جمعه | Decision Tree | Team leader; dataset selection and documentation | |
 | أحمد ناصر | HistGradientBoosting (bonus) | GitHub repository, final comparison table and best-model justification | |
-| زياد جمعه | Decision Tree | Dataset selection and documentation | |
 | إبراهيم سامح | Logistic Regression | GridSearchCV tuning rule for all models | |
 | زياد محمد | SVM (RBF) | GUI bonus (Gradio screen) | |
 | أحمد أيمن | Naive Bayes | Evaluation metrics for all models | |
