@@ -1,129 +1,122 @@
 # Insulin Dosage Level Classification
 
-Machine Learning course project — Helwan National University, Faculty of Computers and Information Technology (Fall semester, 2026/2027).
+Machine Learning course project, Helwan National University, Faculty of Computers and Information Technology, fall semester 2026/2027.
 
-The project predicts the **insulin dosage level** decided for a diabetic patient during a hospital stay, from that encounter's clinical and demographic data. It is a 4-class classification problem:
+The project predicts the insulin dose decision recorded for a diabetic patient during a hospital stay, from that encounter's clinical and demographic data. It is a four-class classification problem:
 
 | Class | Meaning |
 |---|---|
-| `No` | No insulin prescribed |
-| `Down` | Insulin dose decreased |
-| `Steady` | Insulin dose unchanged |
-| `Up` | Insulin dose increased |
+| `No` | no insulin prescribed |
+| `Down` | dose decreased |
+| `Steady` | dose unchanged |
+| `Up` | dose increased |
 
-Everything is written in Python with pandas, scikit-learn, matplotlib and seaborn, and runs in Google Colab.
+The submission is one notebook, `Insulin_Classification_lastversion.ipynb`: one cleaning pipeline, the four required models, the bonus model and the GUI, all in a single run.
 
 ## Dataset
 
-**Diabetes 130-US Hospitals for Years 1999-2008** — file `diabetic_data.csv`
+`diabetic_data.csv`, the Diabetes 130-US Hospitals dataset for years 1999-2008 (101,766 encounters, 50 columns), with its code book `IDS_mapping.csv`.
 
-- Source: <https://www.kaggle.com/datasets/razanihababdellatif/diabetes-hospital-readmission-dataset>
-- 101,766 rows × 50 columns, one row per hospital encounter across 130 US hospitals.
-- Target column: `insulin`, with the four values above.
-- The classes are heavily imbalanced. Before cleaning: `No` 47,383 / `Steady` 30,849 / `Down` 12,218 / `Up` 11,316.
+- Source: <https://archive.ics.uci.edu/dataset/296/diabetes+130-us+hospitals+for+years+1999-2008>
+- Target: the `insulin` column, with the four values above.
+- The classes are uneven: `No` 47,383, `Steady` 30,849, `Down` 12,218, `Up` 11,316.
+- The notebook downloads both files from UCI itself, so nothing has to be uploaded by hand.
 
-## Data cleaning and preparation
+## Cleaning and preparation
 
-Both notebooks run the same pipeline on the same data, with `random_state=42`, so the two notebooks are directly comparable.
+1. **Missing values.** `?` becomes `NaN`. Five heavily missing columns are dropped (`weight` 98,569 missing, `max_glu_serum` 96,420, `A1Cresult` 84,748, `medical_specialty` 49,949, `payer_code` 40,256), together with the two identifiers (`encounter_id`, `patient_nbr`), the three diagnosis codes (`diag_1`, `diag_2`, `diag_3`) and `discharge_disposition_id`, which is recorded at the end of the stay and would leak the outcome. Missing `race` is filled with `Unknown`. 50 columns become 39, with no missing values left.
+2. **Duplicates.** 18 duplicate rows removed: 101,766 to 101,748 rows.
+3. **Constant columns.** `examide` and `citoglipton` hold one value in every row, so they are dropped.
+4. **Target leakage.** `change` and `diabetesMed` are dropped. They summarize all diabetes medications, insulin included, so they hand the model the answer.
+5. **IDS mapping.** `admission_type_id` and `admission_source_id` are translated from raw codes into readable labels with `IDS_mapping.csv` before encoding.
+6. **Encoding.** The target is mapped to 0-3 and the categorical columns are one-hot encoded (`drop_first=True`), which gives 92 features.
+7. **Split.** Stratified 80/20 with `random_state=42`: 81,398 training rows and 20,350 test rows, same class proportions in both.
+8. **Outliers.** Capped instead of deleted, using training-set bounds only: IQR bounds on the five numeric columns and the 99th percentile on `number_outpatient`, `number_emergency` and `number_inpatient`.
+9. **Scaling.** `StandardScaler` fitted on the training set and applied to both sets.
 
-1. **Missing values.** Every `?` is converted to `NaN`, then columns with heavy missingness are dropped: `weight` (98,569 missing), `max_glu_serum` (96,420), `A1Cresult` (84,748), `medical_specialty` (49,949), `payer_code` (40,256). Identifier columns (`encounter_id`, `patient_nbr`) and the three high-cardinality diagnosis codes (`diag_1`, `diag_2`, `diag_3`) are dropped as well. Missing `race` is filled with `Unknown`. Remaining missing values: 0.
-2. **Duplicates.** 6 duplicate rows removed. 101,766 → 101,760 rows.
-3. **Constant columns.** `examide` and `citoglipton` have a single value for every row, so they are dropped. 50 → 38 columns.
-4. **Target leakage.** `change` and `diabetesMed` summarize *all* diabetes medications, insulin included, so they would hand the model the answer. Both are dropped before modeling.
-5. **Encoding.** The target is mapped to integers (`No`=0, `Down`=1, `Steady`=2, `Up`=3). Categorical features are one-hot encoded with `pd.get_dummies(drop_first=True)` → 74 features.
-6. **Train/test split.** Stratified 80/20 split: 81,408 training rows, 20,352 test rows, same class proportions in both.
-7. **Outliers.** Capped instead of deleted, using the *training* set bounds only (so no test information leaks in). IQR bounds for `time_in_hospital`, `num_lab_procedures`, `num_procedures`, `num_medications`, `number_diagnoses`; 99th percentile for the sparse count columns `number_outpatient`, `number_emergency`, `number_inpatient`.
-8. **Scaling.** `StandardScaler` fitted on the training set and applied to both sets.
-
-## Handling the class imbalance
-
-- **Stratified split**, so the rare `Down` and `Up` classes keep their share in the test set.
-- **`class_weight="balanced"`** on the models where imbalance hurts most: balanced Logistic Regression, Decision Tree, HistGradientBoosting and SVM. Balanced weights make the rare classes cost more during training instead of being ignored.
-- **Macro-F1 as the tuning score** (`scoring="f1_macro"` in every `GridSearchCV`), so a model that only predicts the majority class does not win the search.
-- **Macro-averaged metrics and ROC-AUC (one-vs-rest, macro)** for the final comparison, plus a **DummyClassifier baseline** (`most_frequent`) as the floor every model has to beat.
+The uneven classes are handled with `class_weight="balanced"` on Logistic Regression, Decision Tree, SVM and the bonus model, a stratified split, and macro-F1 as the tuning score so a model that only predicts `No` cannot win a grid search.
 
 ## Models and tuning
 
-Every model is tuned with `GridSearchCV` (3-fold CV, scored by macro F1).
+Every model is tuned with `GridSearchCV` (`cv=3`, `scoring="f1_macro"`).
 
-| Model | Notebook | Grid searched | Imbalance handling |
+| Model | Grid searched | Best settings found | Imbalance |
 |---|---|---|---|
-| Dummy baseline | 1 | none | none (reference point) |
-| Logistic Regression | 1 | `C` ∈ {0.1, 1, 10} | none |
-| Logistic Regression (balanced) | 1 | `C` ∈ {0.1, 1, 10} | `class_weight="balanced"` |
-| Decision Tree | 1 | `max_depth` ∈ {5, 10, 15}, `min_samples_leaf` ∈ {1, 10} | `class_weight="balanced"` |
-| HistGradientBoosting (bonus) | 1 | `max_iter` ∈ {100, 200}, `learning_rate` ∈ {0.05, 0.1} | `class_weight="balanced"` |
-| SVM (RBF) | 2 | `C` ∈ {1, 10}, `kernel` = rbf | `class_weight="balanced"`, `probability=True` for ROC-AUC |
-| Gaussian Naive Bayes | 2 | `var_smoothing` ∈ {1e-9, 1e-7, 1e-5} | none (no such parameter) |
+| Logistic Regression | `C` in 0.1, 1, 10 | `C=10` | `class_weight="balanced"` |
+| Decision Tree | `max_depth` in 5, 10, 15; `min_samples_leaf` in 1, 10 | `max_depth=10`, `min_samples_leaf=10` | `class_weight="balanced"` |
+| SVM (RBF) | `C` in 1, 10 | `C=10` | `class_weight="balanced"`, `probability=True` for ROC-AUC |
+| Gaussian Naive Bayes | `var_smoothing` in 1e-9, 1e-7, 1e-5 | `var_smoothing=1e-5` | no such parameter |
+| HistGradientBoosting (bonus) | `max_iter` in 100, 200; `learning_rate` in 0.05, 0.1 | `learning_rate=0.1`, `max_iter=100` | `class_weight="balanced"` |
 
-The SVM is trained on a random 10,000-row sample of the training set (`random_state=42`), because the full 81,408 × 74 matrix is too slow for an RBF kernel with a grid search. It is still evaluated on the full test set.
+The SVM is fitted on a random 10,000-row sample of the training set, because an RBF kernel with a grid search on 81,398 rows is too slow for Colab. It is still scored on the full test set.
 
 ## Results
 
-All numbers below are from the last full run saved in the notebooks (test set of 20,352 rows, leak-free features).
-
-### Notebook 1 — Logistic Regression, Decision Tree, HistGradientBoosting
+All five models on the same 20,350-row test set, sorted by macro F1.
 
 | Model | Accuracy | Precision (macro) | Recall (macro) | F1 (macro) | ROC-AUC |
 |---|---|---|---|---|---|
-| Dummy (Baseline) | 0.466 | 0.116 | 0.250 | 0.159 | 0.500 |
-| Logistic Regression | 0.479 | 0.355 | 0.295 | 0.271 | 0.655 |
-| Logistic (Balanced) | 0.404 | 0.346 | 0.363 | 0.340 | 0.646 |
-| Decision Tree (Balanced) | 0.383 | 0.341 | 0.356 | 0.329 | 0.632 |
-| HistGradientBoosting (Balanced) | **0.435** | **0.384** | **0.406** | **0.380** | **0.692** |
-
-Best grid settings found: Logistic Regression `C=10`; balanced Logistic Regression `C=0.1`; Decision Tree `max_depth=10, min_samples_leaf=1`; HistGradientBoosting `learning_rate=0.05, max_iter=200`.
-
-### Notebook 2 — SVM and Naive Bayes
-
-| Model | Accuracy | Precision (macro) | Recall (macro) | F1 (macro) | ROC-AUC |
-|---|---|---|---|---|---|
-| SVM (Balanced) | **0.389** | **0.340** | **0.358** | **0.334** | **0.650** |
-| Naive Bayes | 0.115 | 0.283 | 0.250 | 0.058 | 0.546 |
-
-Best grid settings found: SVM `C=1, kernel=rbf`; Naive Bayes `var_smoothing=1e-5`.
+| HistGradientBoosting (bonus) | **0.434** | **0.382** | **0.404** | **0.376** | **0.688** |
+| Logistic Regression (balanced) | 0.415 | 0.360 | 0.377 | 0.352 | 0.662 |
+| SVM (balanced) | 0.406 | 0.347 | 0.363 | 0.344 | 0.652 |
+| Decision Tree (balanced) | 0.371 | 0.344 | 0.357 | 0.315 | 0.632 |
+| Gaussian Naive Bayes | 0.134 | 0.348 | 0.260 | 0.094 | 0.553 |
 
 ## Best model and why
 
-**HistGradientBoosting (balanced)** is the final model. It has the best macro F1 (0.380) and the best ROC-AUC (0.692) of every model in the project, and it clears the Dummy baseline on macro F1, recall and ROC-AUC (the baseline still wins raw accuracy, 0.466 against 0.435, by predicting `No` for every row). It also gives the rare classes real recall: 0.39 for `Down` and 0.39 for `Up`, where plain Logistic Regression reaches 0.05 and 0.06 on the same two classes. Boosting fits the non-linear interactions between the clinical features that a linear model cannot capture.
+**HistGradientBoosting** has the best macro F1 (0.376) and the best ROC-AUC (0.688) of the five, so the notebook builds the confusion matrix and the GUI on it. Among the four required models, balanced Logistic Regression is the best (macro F1 0.352), with SVM just behind (0.344).
 
-Plain Logistic Regression has the highest *accuracy* (0.479), but almost all of that comes from predicting `No`. Its macro F1 is 0.271 and it misses the dose-change classes, which are the ones a doctor would care about. Accuracy is a misleading score on this dataset, which is why the choice is made on macro F1 and ROC-AUC.
+Accuracy is a misleading score on this dataset. Answering `No` for every row scores 0.466, higher than any model here, so the comparison is made on macro F1 and ROC-AUC instead. The balanced models and the booster keep recall usable on the two rare classes; plain accuracy does not.
 
-Inside notebook 2, **SVM beats Naive Bayes** by a wide margin. Gaussian Naive Bayes assumes the features are independent given the class, and that assumption fails badly here (glucose, medication counts and prior visits are correlated). In this run it predicts `Up` for almost every case: accuracy 0.115, macro F1 0.058.
+Gaussian Naive Bayes is the weak model (accuracy 0.134, macro F1 0.094). It assumes the features are independent given the class, and that fails here, where glucose measures, medication counts and previous visits move together.
 
 ## Bonus work
 
-- **Newer model version (+3).** `HistGradientBoostingClassifier` is the modern scikit-learn replacement for the classical Decision Tree / Gradient Boosting estimators: histogram-based binning, built-in handling of missing values and much faster training on wide data. It is tuned with `GridSearchCV` like every other model, and it ends up the best model in the project.
-- **GUI (+2).** The last cell of notebook 1 launches a **Gradio** app (`demo.launch(share=True)`). The user picks an age group and moves sliders for days in hospital, lab procedures, medications, diagnoses, outpatient visits, inpatient visits and emergency visits; the card updates immediately with the predicted dose level and the probability of each of the four classes. It uses the tuned HistGradientBoosting model plus the fitted scaler, and it is labelled as an educational demo, not medical advice.
+- **Newer model version (+3).** `HistGradientBoostingClassifier` is the newer histogram-binned implementation of tree boosting in the same scikit-learn library as the Decision Tree: it bins the features, handles missing values natively and trains much faster on wide data. It is tuned and scored exactly like the other four models and is shown in the same comparison table, marked as bonus.
+- **GUI (+2).** The last cell starts a Gradio app. The user picks an age group and moves sliders for days in hospital, lab procedures, medications, diagnoses, outpatient, inpatient and emergency visits, and the card updates on every change with the predicted dose level and the probability of each class. It uses the winning model and the fitted scaler from the same run, and it is labelled as an educational demo, not medical advice.
+
+## Requirements map
+
+| Requirement from the project sheet | Where |
+|---|---|
+| Large, real, messy dataset | load cell |
+| Missing values, duplicates, outliers | cleaning cells 4 to 6 |
+| Uneven classes | `class_weight="balanced"` plus stratified split |
+| Encoding and scaling | encoding and scaling cells |
+| Every classification model studied | Logistic Regression, Decision Tree, SVM, Naive Bayes |
+| GridSearchCV tuning | one search per model |
+| Accuracy, Precision, Recall, F1, ROC-AUC | comparison table |
+| Best model with a reason | comparison cell and the section above |
+| Bonus +3: newer model version | HistGradientBoosting |
+| Bonus +2: simple GUI | Gradio cell |
 
 ## Files
 
 | File | What it is |
 |---|---|
-| `Insulin_classification_Lastversion_(notebook_1).ipynb` | **Final notebook 1**: cleaning, baseline, Logistic Regression, balanced Logistic Regression, Decision Tree, HistGradientBoosting, comparison table + chart, confusion matrix, Gradio GUI. |
-| `Insulin_classification_2_lastversion_(notebook_2).ipynb` | **Final notebook 2**: same cleaning pipeline, SVM, Naive Bayes, comparison table + chart, confusion matrix. |
+| `Insulin_Classification_lastversion.ipynb` | **Final submission notebook.** Cleaning, the four required models plus the bonus model, comparison table and chart, confusion matrix, Gradio GUI. |
+| `Insulin_classification_Lastversion_(notebook_1).ipynb` | Earlier version, split in two notebooks: Logistic Regression, Decision Tree, HistGradientBoosting, GUI. |
+| `Insulin_classification_2_lastversion_(notebook_2).ipynb` | Earlier version, split in two notebooks: SVM and Naive Bayes. |
+
+The two split notebooks are kept for reference only. Their pipeline differs slightly from the final notebook, so their scores are not directly comparable with the table above.
 
 ## How to run
 
-1. Get the data: download `diabetic_data.csv` from <https://www.kaggle.com/datasets/razanihababdellatif/diabetes-hospital-readmission-dataset>.
-2. Open a notebook in Google Colab with the badge at the top of the file, or upload the `.ipynb` to <https://colab.research.google.com> (File → Upload notebook).
-3. Upload `diabetic_data.csv` to the Colab files panel (folder icon on the left), next to the notebook. The notebooks read it with `pd.read_csv("diabetic_data.csv")`, so it must sit in `/content`.
-4. Run everything: **Runtime → Run all**. A full run takes a few minutes, most of it the SVM grid search in notebook 2.
-5. Notebook 1 ends with the Gradio GUI. The first run installs Gradio (`!pip -q install gradio`) and prints a public `*.gradio.live` link; open it, move the sliders and read the prediction card.
-6. Nothing needs to be installed locally. The libraries used are pandas, numpy, matplotlib, seaborn, scikit-learn and gradio, all pre-installed in Colab except gradio.
+1. Open `Insulin_Classification_lastversion.ipynb` in Google Colab with the badge at the top, or upload it to <https://colab.research.google.com>.
+2. Choose **Runtime, then Run all**. The second code cell downloads `diabetic_data.csv` and `IDS_mapping.csv` from UCI, so there is nothing to upload.
+3. A full run takes a few minutes; the SVM grid search is the slow part.
+4. The last cell installs Gradio and prints a temporary `*.gradio.live` link for the demo.
 
-## Team members
+## Team
 
-| Name | GitHub Username | Role |
+| Name | GitHub | Role |
 |---|---|---|
-| Zeyad Gomaa | zeyaadd | Team leader |
-| Ahmed Reda | ahmedreda200006 | Data Preprocessing |
-| Ahmed Ebrahim | AhmedHeaba101 | Data Cleaning |
-| Ahmed Ayman | ahmmedaymaan5-bit | Naive Bayes + SVM |
-
-All four members have commits in this repository.
+| Zeyad Gomaa | [zeyaadd](https://github.com/zeyaadd) | Team leader, notebook and repo |
+| Ahmed Reda | [ahmedreda200006](https://github.com/ahmedreda200006) | Data preprocessing |
+| Ahmed Ebrahim | [AhmedHeaba101](https://github.com/AhmedHeaba101) | Data cleaning |
+| Ahmed Ayman | [ahmmedaymaan5-bit](https://github.com/ahmmedaymaan5-bit) | Naive Bayes and SVM |
 
 ## Notes
 
-- The dataset is a public teaching dataset (1999-2008 encounters). The model is a course exercise and must not be used for medical decisions.
-- Results depend on the exact scikit-learn version; numbers can shift slightly between versions.
+- The data is a public teaching dataset of 1999-2008 encounters. The model is a course exercise and must not be used for medical decisions.
+- The numbers above come from the run stored in the notebook. A different scikit-learn version can shift them slightly.
