@@ -112,12 +112,15 @@ Only the notebook at the root is graded. The two notebooks inside `previous_vers
 
 ## Team
 
-| Name | GitHub | Role |
-|---|---|---|
-| Zeyad Gomaa | [zeyaadd](https://github.com/zeyaadd) | Team leader, notebook and repo |
-| Ahmed Reda | [ahmedreda200006](https://github.com/ahmedreda200006) | Data preprocessing |
-| Ahmed Ebrahim | [AhmedHeaba101](https://github.com/AhmedHeaba101) | Data cleaning |
-| Ahmed Ayman | [ahmmedaymaan5-bit](https://github.com/ahmmedaymaan5-bit) | Naive Bayes and SVM |
+| Name | Model | Responsibility | GitHub |
+|---|---|---|---|
+| أحمد ناصر | HistGradientBoosting (bonus) | GitHub repository, final comparison table and best-model justification | |
+| زياد جمعه | Decision Tree | Dataset selection and documentation | |
+| إبراهيم سامح | Logistic Regression | GridSearchCV tuning rule for all models | |
+| زياد محمد | SVM (RBF) | GUI bonus (Gradio screen) | |
+| أحمد أيمن | Naive Bayes | Evaluation metrics for all models | |
+
+Five members, five models, one owner per part.
 
 ## Notes
 
