@@ -1,5 +1,9 @@
 # Insulin Dosage Level Classification
 
+**Submission notebook: [`Insulin_Classification_lastversion.ipynb`](https://github.com/zeyaadd/Insulin_classification/blob/main/Insulin_Classification_lastversion.ipynb)**
+
+That one file at the top of the repository is the whole submission. Nothing in `previous_versions/` is part of it.
+
 Machine Learning course project, Helwan National University, Faculty of Computers and Information Technology, fall semester 2026/2027.
 
 The project predicts the insulin dose decision recorded for a diabetic patient during a hospital stay, from that encounter's clinical and demographic data. It is a four-class classification problem:
@@ -11,7 +15,7 @@ The project predicts the insulin dose decision recorded for a diabetic patient d
 | `Steady` | dose unchanged |
 | `Up` | dose increased |
 
-The submission is one notebook, `Insulin_Classification_lastversion.ipynb`: one cleaning pipeline, the four required models, the bonus model and the GUI, all in a single run.
+The notebook runs the whole project in one pass: one cleaning pipeline, the four required models, the bonus model and the GUI.
 
 ## Dataset
 
@@ -94,11 +98,10 @@ Gaussian Naive Bayes is the weak model (accuracy 0.134, macro F1 0.094). It assu
 
 | File | What it is |
 |---|---|
-| `Insulin_Classification_lastversion.ipynb` | **Final submission notebook.** Cleaning, the four required models plus the bonus model, comparison table and chart, confusion matrix, Gradio GUI. |
-| `Insulin_classification_Lastversion_(notebook_1).ipynb` | Earlier version, split in two notebooks: Logistic Regression, Decision Tree, HistGradientBoosting, GUI. |
-| `Insulin_classification_2_lastversion_(notebook_2).ipynb` | Earlier version, split in two notebooks: SVM and Naive Bayes. |
+| `Insulin_Classification_lastversion.ipynb` | **The submission.** The complete notebook: cleaning, the four required models plus the bonus model, comparison table and chart, confusion matrix, Gradio GUI. |
+| `previous_versions/` | Not the submission. The earlier split version: `previous_versions/Insulin_classification_Lastversion_(notebook_1).ipynb` (Logistic Regression, Decision Tree, HistGradientBoosting, GUI) and `previous_versions/Insulin_classification_2_lastversion_(notebook_2).ipynb` (SVM, Naive Bayes). |
 
-The two split notebooks are kept for reference only. Their pipeline differs slightly from the final notebook, so their scores are not directly comparable with the table above.
+Only the notebook at the root is graded. The two notebooks inside `previous_versions/` are the older split version, kept so the work is not lost; their pipeline differs slightly, so their scores do not match the table above.
 
 ## How to run
 
