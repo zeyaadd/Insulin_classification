@@ -122,7 +122,7 @@ Only the notebook at the root is graded. The two notebooks inside `previous_vers
 | إبراهيم سامح | Logistic Regression | GridSearchCV tuning rule for all models | Ibrahem916 |
 | زياد محمد | SVM (RBF) | GUI bonus (Gradio screen) |zeiadm2222-sketch |
 | أحمد أيمن | Naive Bayes | Evaluation metrics for all models | ahmmedaymaan5-bit |
-| أحمد ابراهيم | Data cleaning & pre-processing | scalling and outlier and imbalance | AhmedHeaba101 |
+| أحمد ابراهيم | Data cleaning & pre-processing| scalling and outlier and imbalance | AhmedHeaba101 |
 | أحمد رضا | Data cleaning & pre-processing| (missing values, duplicates,encoding) | ahmedreda200006 |
 
 ## Notes
